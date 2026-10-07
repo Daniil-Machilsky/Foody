@@ -3,7 +3,7 @@ package com.softcat.foody.screens.search
 import com.arkivanov.mvikotlin.core.store.Store
 import com.softcat.domain.entities.FilterParams
 import com.softcat.domain.entities.Recipe
-import com.softcat.foody.common.RecipeModel
+import com.softcat.foody.common.RecipeWithImageModel
 
 interface SearchStore: Store<SearchStore.Intent, SearchStore.State, SearchStore.Label> {
 
@@ -28,7 +28,7 @@ interface SearchStore: Store<SearchStore.Intent, SearchStore.State, SearchStore.
 
             data object Empty: SearchStatus
 
-            data class Content(val recipes: List<RecipeModel>): SearchStatus
+            data class Content(val recipes: List<RecipeWithImageModel>): SearchStatus
         }
     }
 
