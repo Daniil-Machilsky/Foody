@@ -40,7 +40,7 @@ import coil.compose.AsyncImage
 import com.softcat.foody.R
 import com.softcat.foody.ui.theme.FoodyTheme
 import com.softcat.foody.ui.theme.FoodyTypography
-import com.softcat.foody.ui.theme.LightGray
+import com.softcat.foody.ui.theme.TagBackgroundColor
 
 @Composable
 private fun IngredientCard(
@@ -285,8 +285,8 @@ private fun SmallTagCard(
 ) {
     Text(
         modifier = Modifier
-            .padding(start = 8.dp)
-            .background(LightGray.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+            .padding(start = 8.dp, bottom = 8.dp)
+            .background(TagBackgroundColor.copy(alpha = 1f), RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .then(modifier),
         text = name,
