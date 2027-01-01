@@ -16,12 +16,13 @@ import com.softcat.domain.usecases.FavouritesUseCase
 import com.softcat.domain.usecases.IngredientUseCase
 import com.softcat.domain.usecases.RecipeTagUseCase
 import com.softcat.domain.usecases.UserUseCase
-import com.softcat.foody.common.RecipeModel
+import com.softcat.foody.common.RecipeWithImageModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.util.Locale
 import javax.inject.Inject
 
 class FavouritesStoreFactory @Inject constructor(
@@ -268,7 +269,7 @@ class FavouritesStoreFactory @Inject constructor(
     private sealed interface Msg {
         data class UpdateFilterParams(val params: FilterParams): Msg
 
-        data class FavouritesLoaded(val recipes: List<RecipeModel>): Msg
+        data class FavouritesLoaded(val recipes: List<RecipeWithImageModel>): Msg
 
         data class TagsSuggestionChanged(val tags: List<String>): Msg
 
@@ -286,20 +287,22 @@ class FavouritesStoreFactory @Inject constructor(
     fun mapToRecipeModels(
         recipes: List<Recipe>?,
         filterParams: FilterParams
-    ): List<RecipeModel> {
+    ): List<RecipeWithImageModel> {
         return recipes
             .orEmpty()
             .filter(filterParams)
             .map { recipe ->
-                RecipeModel(
+                RecipeWithImageModel(
                     id = recipe.id,
                     favouriteButtonVisible = true,
                     isFavourite = true,
-                    ingredients = recipe.ingredients.map { it.name },
-                    name = recipe.name,
+                    title = recipe.name,
                     description = recipe.description,
-                    score = "%.2f".format(recipe.avgScore),
-                    scoreVisible = true
+                    score = "%.2f".format(Locale.getDefault(), recipe.avgScore),
+                    scoreVisible = true,
+                    tag = recipe.tags.firstOrNull()?.name ?:
+                        recipe.ingredients.firstOrNull()?.name.orEmpty(),
+                    imageUrl = recipe.imageUrl,
                 )
             }
     }

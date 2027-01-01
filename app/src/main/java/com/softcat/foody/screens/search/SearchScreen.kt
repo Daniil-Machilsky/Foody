@@ -34,8 +34,8 @@ import com.softcat.foody.common.FilterButton
 import com.softcat.foody.common.FilterParamsSheet
 import com.softcat.foody.common.ProgressBar
 import com.softcat.foody.common.SimpleAppBar
-import com.softcat.foody.common.RecipeGrid
-import com.softcat.foody.common.RecipeModel
+import com.softcat.foody.common.RecipeList
+import com.softcat.foody.common.RecipeWithImageModel
 import com.softcat.foody.common.ResultText
 import com.softcat.foody.common.ResultTitle
 import com.softcat.foody.common.SearchLine
@@ -198,11 +198,10 @@ private fun SearchContent(
         when (val searchState = state.searchStatus) {
 
             is SearchStore.State.SearchStatus.Content -> {
-                RecipeGrid(
+                RecipeList(
                     onRecipeClick = openRecipeDetails,
                     changeFavouriteStatus = changeFavouriteStatus,
                     recipes = searchState.recipes,
-                    topPadding = 64.dp
                 )
             }
 
@@ -241,19 +240,19 @@ private fun SearchContent(
 @Preview
 private fun Content_Preview() {
     val recipes = mutableListOf(
-        RecipeModel(
+        RecipeWithImageModel(
             id = 1,
-            name = "Pancakes",
+            title = "Pancakes",
             description = "Food for breakfast.",
-            ingredients = listOf("Milk", "Oil", "Flour", "egg"),
             favouriteButtonVisible = true,
             isFavourite = true,
             score = "3.65",
             scoreVisible = true,
+            tag = "Завтрак",
+            imageUrl = "",
         )
     ).apply {
-        add(first().copy())
-        add(first().copy())
+        add(first().copy(id = 2))
     }
 
     val state = SearchStore.State(

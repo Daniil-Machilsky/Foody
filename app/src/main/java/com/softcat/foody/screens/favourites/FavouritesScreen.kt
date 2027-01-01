@@ -36,8 +36,8 @@ import com.softcat.foody.R
 import com.softcat.foody.common.FilterButton
 import com.softcat.foody.common.FilterParamsSheet
 import com.softcat.foody.common.SimpleAppBar
-import com.softcat.foody.common.RecipeGrid
-import com.softcat.foody.common.RecipeModel
+import com.softcat.foody.common.RecipeList
+import com.softcat.foody.common.RecipeWithImageModel
 import com.softcat.foody.common.ResultText
 import com.softcat.foody.common.ResultTitle
 import com.softcat.foody.ui.theme.FoodyTheme
@@ -191,7 +191,7 @@ fun FavouritesContent(
             }
 
             is FavouritesStore.State.ContentStatus.RecipeList -> {
-                RecipeGrid(
+                RecipeList(
                     modifier = Modifier.fillMaxSize(),
                     onRecipeClick = onRecipeClick,
                     changeFavouriteStatus = removeFromFavourite,
@@ -292,19 +292,19 @@ private fun Empty_Preview() {
 @Preview
 private fun Content_Preview() {
     val recipes = mutableListOf(
-        RecipeModel(
+        RecipeWithImageModel(
             id = 1,
-            name = "Pancakes",
+            title = "Pancakes",
             description = "Food for breakfast.",
-            ingredients = listOf("Milk", "Oil", "Flour", "egg"),
             favouriteButtonVisible = true,
             isFavourite = true,
             score = "4",
             scoreVisible = true,
+            tag = "Завтрак",
+            imageUrl = "",
         )
     ).apply {
-        add(first().copy())
-        add(first().copy())
+        add(first().copy(id = 2))
     }
 
     val state = FavouritesStore.State(

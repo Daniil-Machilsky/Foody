@@ -2,11 +2,8 @@ package com.softcat.foody.screens.favourites
 
 import com.arkivanov.mvikotlin.core.store.Store
 import com.softcat.domain.entities.FilterParams
-import com.softcat.domain.entities.FilterParams.Companion.MAX_CALORIES
-import com.softcat.domain.entities.FilterParams.Companion.MAX_DURATION
-import com.softcat.domain.entities.FilterParams.TripleChoice
 import com.softcat.domain.entities.Recipe
-import com.softcat.foody.common.RecipeModel
+import com.softcat.foody.common.RecipeWithImageModel
 
 interface FavouritesStore: Store<FavouritesStore.Intent, FavouritesStore.State, FavouritesStore.Label> {
 
@@ -46,7 +43,7 @@ interface FavouritesStore: Store<FavouritesStore.Intent, FavouritesStore.State, 
         )
 
         sealed interface ContentStatus {
-            data class RecipeList(val recipes: List<RecipeModel>): ContentStatus
+            data class RecipeList(val recipes: List<RecipeWithImageModel>): ContentStatus
 
             data object Empty: ContentStatus
 

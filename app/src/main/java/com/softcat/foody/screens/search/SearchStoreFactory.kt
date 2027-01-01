@@ -17,12 +17,13 @@ import com.softcat.domain.usecases.IngredientUseCase
 import com.softcat.domain.usecases.RecipeTagUseCase
 import com.softcat.domain.usecases.RecipeUseCase
 import com.softcat.domain.usecases.UserUseCase
-import com.softcat.foody.common.RecipeModel
+import com.softcat.foody.common.RecipeWithImageModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.util.Locale
 import javax.inject.Inject
 
 class SearchStoreFactory @Inject constructor(
@@ -61,7 +62,7 @@ class SearchStoreFactory @Inject constructor(
 
         data class ChangeFilterParams(val params: FilterParams): Msg
 
-        data class ChangeSearchContent(val recipes: List<RecipeModel>): Msg
+        data class ChangeSearchContent(val recipes: List<RecipeWithImageModel>): Msg
 
         data class IngredientsSuggestionChanged(val ingredients: List<String>): Msg
 
@@ -339,20 +340,22 @@ class SearchStoreFactory @Inject constructor(
         recipes: List<Recipe>?,
         favourites: Set<Int>?,
         filterParams: FilterParams
-    ): List<RecipeModel> {
+    ): List<RecipeWithImageModel> {
         return recipes
             .orEmpty()
             .filter(filterParams)
             .map { recipe ->
-                RecipeModel(
+                RecipeWithImageModel(
                     id = recipe.id,
                     favouriteButtonVisible = favourites != null,
                     isFavourite = favourites?.contains(recipe.id) ?: false,
-                    ingredients = recipe.ingredients.map { it.name },
-                    name = recipe.name,
+                    title = recipe.name,
                     description = recipe.description,
-                    score = "%.2f".format(recipe.avgScore),
-                    scoreVisible = true
+                    score = "%.2f".format(Locale.getDefault(), recipe.avgScore),
+                    scoreVisible = true,
+                    tag = recipe.tags.firstOrNull()?.name ?:
+                        recipe.ingredients.firstOrNull()?.name.orEmpty(),
+                    imageUrl = recipe.imageUrl,
                 )
             }
     }

@@ -28,14 +28,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.graphics.Color.Companion.White
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.softcat.foody.R
 import com.softcat.foody.ui.theme.FoodyTheme
+import com.softcat.foody.ui.theme.FoodyTypography
+import com.softcat.foody.ui.theme.TagBackgroundColor
 
 @Composable
 private fun IngredientCard(
@@ -127,7 +132,8 @@ private fun RecipeData(
 @Composable
 private fun RecipeScore(
     modifier: Modifier = Modifier,
-    value: String
+    value: String,
+    textColor: Color = White
 ) {
     Row(
         modifier = modifier,
@@ -136,7 +142,7 @@ private fun RecipeScore(
         Text(
             text = value,
             style = MaterialTheme.typography.labelLarge,
-            color = White
+            color = textColor
         )
         Spacer(Modifier.width(4.dp))
         Image(
@@ -187,6 +193,128 @@ fun RecipeCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+fun RecipeImageCard(
+    recipeModel: RecipeWithImageModel,
+    onFavouriteClick: (Int) -> Unit,
+    onClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        onClick = { onClick(recipeModel.id) },
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.background
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 16.dp
+        ),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Box(
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        ) {
+            Column(
+                modifier = Modifier.padding(bottom = 8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .fillMaxWidth()
+                ) {
+                    AsyncImage(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        contentDescription = null,
+                        contentScale = ContentScale.FillWidth,
+                        placeholder = painterResource(R.drawable.recipe_placeholder),
+                        error = painterResource(R.drawable.recipe_placeholder),
+                        model = recipeModel.imageUrl
+                    )
+                    SmallTagCard(
+                        name = recipeModel.tag,
+                        modifier = Modifier.align(Alignment.BottomStart)
+                    )
+                }
+                Text(
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .padding(horizontal = 8.dp),
+                    text = recipeModel.title,
+                    style = FoodyTypography.labelMedium,
+                    color = Black,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    modifier = Modifier.padding(8.dp),
+                    text = recipeModel.description,
+                    style = FoodyTypography.bodySmall,
+                    color = Black,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (recipeModel.scoreVisible) {
+                    RecipeScore(
+                        modifier = Modifier.padding(start = 8.dp),
+                        value = recipeModel.score,
+                        textColor = Black
+                    )
+                }
+            }
+            if (recipeModel.favouriteButtonVisible) {
+                AddToFavouritesButton(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 8.dp, end = 8.dp)
+                        .size(32.dp),
+                    isFavourite = recipeModel.isFavourite,
+                    onClick = { onFavouriteClick(recipeModel.id) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmallTagCard(
+    name: String,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        modifier = Modifier
+            .padding(start = 8.dp, bottom = 8.dp)
+            .background(TagBackgroundColor.copy(alpha = 1f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .then(modifier),
+        text = name,
+        color = Black,
+        style = FoodyTypography.bodySmall
+    )
+}
+
+@Composable
+@Preview
+private fun RecipeImageCard_Preview() {
+    val model = RecipeWithImageModel(
+        id = 105827,
+        title = "Pancakes",
+        description = "This is the description of pancakes. It is food for breakfast.",
+        favouriteButtonVisible = true,
+        isFavourite = true,
+        score = "3.45",
+        scoreVisible = true,
+        tag = "Breakfast",
+        imageUrl = ""
+    )
+    FoodyTheme {
+        RecipeImageCard(
+            recipeModel = model,
+            onFavouriteClick = {},
+            onClick = {},
+        )
     }
 }
 
